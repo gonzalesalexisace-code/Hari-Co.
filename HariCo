@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TRINK'D - Build Your Own Italian Charm Bracelet</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 600px;
+      margin: 2rem auto;
+      padding: 1rem;
+      background: #f9f9f9;
+      color: #333;
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 0.5rem;
+    }
+    .selector {
+      margin: 1rem 0;
+      text-align: center;
+    }
+    button {
+      margin: 0 0.5rem;
+      padding: 0.5rem 1rem;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    button.selected {
+      background-color: #007bff;
+      color: white;
+    }
+    .summary {
+      margin-top: 1rem;
+      font-weight: bold;
+      text-align: center;
+    }
+    .charms-container {
+      margin-top: 2rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 1rem;
+    }
+    .charm {
+      border: 1px solid #ccc;
+      padding: 0.5rem;
+      width: 100px;
+      text-align: center;
+      cursor: pointer;
+      background: white;
+      user-select: none;
+      border-radius: 5px;
+      transition: background-color 0.3s;
+    }
+    .charm.selected {
+      background-color: #007bff;
+      color: white;
+      border-color: #0056b3;
+    }
+    .actions {
+      margin-top: 1.5rem;
+      text-align: center;
+    }
+    .actions button {
+      margin: 0 0.5rem;
+    }
+    textarea {
+      width: 100%;
+      height: 80px;
+      margin-top: 1rem;
+      font-family: monospace;
+      font-size: 0.9rem;
+      resize: none;
+    }
+  </style>
+</head>
+<body>
+  <h1>TRINK'D</h1>
+  <p style="text-align:center; font-weight:bold;">Build Your Own Italian Charm Bracelet</p>
+
+  <div class="selector">
+    <p>Please choose <strong>SILVER</strong> or <strong>GOLD</strong> first</p>
+    <button id="silverBtn">SILVER</button>
+    <button id="goldBtn">GOLD</button>
+  </div>
+
+  <div class="summary">
+    Total: ₱<span id="totalPrice">0</span><br />
+    Charms: <span id="charmsCount">0</span>
+  </div>
+
+  <div class="actions">
+    <button id="clearBtn">Clear Bracelet</button>
+    <button id="copyCodeBtn">Copy Bracelet Code</button>
+  </div>
+
+  <textarea id="braceletCode" readonly placeholder="Copy your bracelet code and send it to us ♥"></textarea>
+
+  <hr />
+
+  <h3>Choose your charms here:</h3>
+  <div class="charms-container" id="charmsContainer">
+    <!-- Charms will be dynamically inserted here -->
+  </div>
+
+  <script>
+    // Data for charms - you can add/change charms here
+    const charmsData = [
+      { id: 'plain', name: 'PLAIN', price: 0 },
+      { id: 'heart', name: 'HEART', price: 50 },
+      { id: 'star', name: 'STAR', price: 75 },
+      { id: 'flower', name: 'FLOWER', price: 100 },
+      { id: 'moon', name: 'MOON', price: 80 },
+      // Add more charms as needed
+    ];
+
+    // Prices for bracelet base
+    const basePrices = {
+      silver: 500,
+      gold: 1000,
+    };
+
+    let selectedBase = null; // 'silver' or 'gold'
+    let selectedCharms = new Set();
+
+    const silverBtn = document.getElementById('silverBtn');
+    const goldBtn = document.getElementById('goldBtn');
+    const totalPriceEl = document.getElementById('totalPrice');
+    const charmsCountEl = document.getElementById('charmsCount');
+    const charmsContainer = document.getElementById('charmsContainer');
+    const clearBtn = document.getElementById('clearBtn');
+    const copyCodeBtn = document.getElementById('copyCodeBtn');
+    const braceletCode = document.getElementById('braceletCode');
+
+    // Initialize charms display
+    function renderCharms() {
+      charmsContainer.innerHTML = '';
+      charmsData.forEach(charm => {
+        const charmEl = document.createElement('div');
+        charmEl.classList.add('charm');
+        charmEl.textContent = charm.name;
+        charmEl.dataset.id = charm.id;
+        charmEl.dataset.price = charm.price;
+        charmEl.addEventListener('click', () => toggleCharm(charm.id));
+        charmsContainer.appendChild(charmEl);
+      });
+    }
+
+    // Toggle charm selection
+    function toggleCharm(id) {
+      if (!selectedBase) {
+        alert('Please select SILVER or GOLD first.');
+        return;
+      }
+      if (selectedCharms.has(id)) {
+        selectedCharms.delete(id);
+      } else {
+        selectedCharms.add(id);
+      }
+      updateUI();
+    }
+
+    // Update UI elements
+    function updateUI() {
+      // Update base button styles
+      silverBtn.classList.toggle('selected', selectedBase === 'silver');
+      goldBtn.classList.toggle('selected', selectedBase === 'gold');
+
+      // Update charm button styles
+      document.querySelectorAll('.charm').forEach(charmEl => {
+        charmEl.classList.toggle('selected', selectedCharms.has(charmEl.dataset.id));
+      });
+
+      // Calculate total price
+      let total = selectedBase ? basePrices[selectedBase] : 0;
+      selectedCharms.forEach(id => {
+        const charm = charmsData.find(c => c.id === id);
+        if (charm) total += charm.price;
+      });
+
+      totalPriceEl.textContent = total;
+      charmsCountEl.textContent = selectedCharms.size;
+
+      // Update bracelet code (simple JSON string)
+      const codeObj = {
+        base: selectedBase,
+        charms: Array.from(selectedCharms),
+      };
+      braceletCode.value = JSON.stringify(codeObj, null, 2);
+    }
+
+    // Event listeners for base selection
+    silverBtn.addEventListener('click', () => {
+      selectedBase = 'silver';
+      selectedCharms.clear();
+      updateUI();
+    });
+
+    goldBtn.addEventListener('click', () => {
+      selectedBase = 'gold';
+      selectedCharms.clear();
+      updateUI();
+    });
+
+    // Clear bracelet
+    clearBtn.addEventListener('click', () => {
+      selectedBase = null;
+      selectedCharms.clear();
+      updateUI();
+      braceletCode.value = '';
+    });
+
+    // Copy bracelet code to clipboard
+    copyCodeBtn.addEventListener('click', () => {
+      if (!braceletCode.value) {
+        alert('No bracelet code to copy!');
+        return;
+      }
+      braceletCode.select();
+      document.execCommand('copy');
+      alert('Bracelet code copied to clipboard!');
+    });
+
+    // Initial render
+    renderCharms();
+    updateUI();
+  </script>
+</body>
+</html>
